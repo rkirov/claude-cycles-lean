@@ -1,0 +1,145 @@
+/-
+# Claude's Cycles — Core Definitions
+
+Formalization of the arc decomposition problem from Don Knuth's "Claude's Cycles" (2026).
+
+## The Problem
+
+Consider the digraph with m³ vertices (i,j,k) for 0 ≤ i,j,k < m, with three arcs from
+each vertex: to (i⁺,j,k), (i,j⁺,k), and (i,j,k⁺), where i⁺ = (i+1) mod m.
+Find a decomposition of all arcs into three directed Hamiltonian m³-cycles, for all odd m > 1.
+
+## Claude's Solution (Cycle c = 0)
+
+Let s = (i + j + k) mod m.
+- When s = 0: bump i if j = m−1, otherwise bump k.
+- When 0 < s < m−1: bump k if i = m−1, otherwise bump j.
+- When s = m−1: bump j if i > 0, otherwise bump k.
+-/
+
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fin.Basic
+import Mathlib.Tactic
+
+open Finset
+
+/-! ### Vertex type and basic definitions -/
+
+/-- A vertex in the digraph is a triple (i, j, k) with coordinates in ZMod m. -/
+abbrev Vertex (m : ℕ) := ZMod m × ZMod m × ZMod m
+
+/-- The fiber index s = (i + j + k) in ZMod m. -/
+def fiberIndex {m : ℕ} (v : Vertex m) : ZMod m :=
+  v.1 + v.2.1 + v.2.2
+
+/-- Bump the first coordinate: (i,j,k) ↦ (i+1,j,k). -/
+def bumpI {m : ℕ} (v : Vertex m) : Vertex m := (v.1 + 1, v.2.1, v.2.2)
+
+/-- Bump the second coordinate: (i,j,k) ↦ (i,j+1,k). -/
+def bumpJ {m : ℕ} (v : Vertex m) : Vertex m := (v.1, v.2.1 + 1, v.2.2)
+
+/-- Bump the third coordinate: (i,j,k) ↦ (i,j,k+1). -/
+def bumpK {m : ℕ} (v : Vertex m) : Vertex m := (v.1, v.2.1, v.2.2 + 1)
+
+/-! ### The three cycle step functions
+
+We use `.val` comparisons for the boundary conditions.
+In ZMod m (for m > 0), `.val` gives the canonical representative in {0, ..., m-1}.
+-/
+
+/-- Step function for cycle c = 0 (Claude's first cycle).
+    Let s = (i + j + k) mod m.
+    - s = 0: bump i if j = m−1, else bump k
+    - 0 < s < m−1: bump k if i = m−1, else bump j
+    - s = m−1: bump j if i > 0, else bump k -/
+def stepCycle0 (m : ℕ) [NeZero m] (v : Vertex m) : Vertex m :=
+  let s := fiberIndex v
+  if s.val = 0 then
+    if v.2.1.val = m - 1 then bumpI v else bumpK v
+  else if s.val = m - 1 then
+    if v.1.val > 0 then bumpJ v else bumpK v
+  else
+    if v.1.val = m - 1 then bumpK v else bumpJ v
+
+/-- Step function for cycle c = 1.
+    - s = 0: bump j
+    - 0 < s < m−1: bump i
+    - s = m−1 and i > 0: bump k
+    - s = m−1 and i = 0: bump j -/
+def stepCycle1 (m : ℕ) [NeZero m] (v : Vertex m) : Vertex m :=
+  let s := fiberIndex v
+  if s.val = 0 then bumpJ v
+  else if s.val = m - 1 then
+    if v.1.val > 0 then bumpK v else bumpJ v
+  else bumpI v
+
+/-- Step function for cycle c = 2.
+    - s = 0 and j < m−1: bump i
+    - s = 0 and j = m−1: bump k
+    - 0 < s < m−1 and i < m−1: bump k
+    - 0 < s < m−1 and i = m−1: bump j
+    - s = m−1: bump i -/
+def stepCycle2 (m : ℕ) [NeZero m] (v : Vertex m) : Vertex m :=
+  let s := fiberIndex v
+  if s.val = 0 then
+    if v.2.1.val < m - 1 then bumpI v else bumpK v
+  else if s.val = m - 1 then bumpI v
+  else
+    if v.1.val < m - 1 then bumpK v else bumpJ v
+
+/-! ### Arc types and decomposition -/
+
+/-- The three arc types from a vertex. -/
+inductive ArcDir | bI | bJ | bK
+  deriving DecidableEq, Repr
+
+/-- Which arc direction does each cycle take from a given vertex? -/
+def cycleDir (m : ℕ) [NeZero m] (c : Fin 3) (v : Vertex m) : ArcDir :=
+  match c with
+  | ⟨0, _⟩ =>
+    let s := fiberIndex v
+    if s.val = 0 then (if v.2.1.val = m - 1 then .bI else .bK)
+    else if s.val = m - 1 then (if v.1.val > 0 then .bJ else .bK)
+    else (if v.1.val = m - 1 then .bK else .bJ)
+  | ⟨1, _⟩ =>
+    let s := fiberIndex v
+    if s.val = 0 then .bJ
+    else if s.val = m - 1 then (if v.1.val > 0 then .bK else .bJ)
+    else .bI
+  | ⟨2, _⟩ =>
+    let s := fiberIndex v
+    if s.val = 0 then (if v.2.1.val < m - 1 then .bI else .bK)
+    else if s.val = m - 1 then .bI
+    else (if v.1.val < m - 1 then .bK else .bJ)
+  | ⟨n + 3, h⟩ => absurd h (by omega)
+
+/-- Iterated application of a step function. -/
+def iterStep {α : Type*} (step : α → α) (v : α) : ℕ → α
+  | 0 => v
+  | n + 1 => step (iterStep step v n)
+
+/-! ### Key property: each bump advances the fiber index by 1 -/
+
+theorem fiberIndex_bumpI {m : ℕ} (v : Vertex m) :
+    fiberIndex (bumpI v) = fiberIndex v + 1 := by
+  simp [fiberIndex, bumpI]; ring
+
+theorem fiberIndex_bumpJ {m : ℕ} (v : Vertex m) :
+    fiberIndex (bumpJ v) = fiberIndex v + 1 := by
+  simp [fiberIndex, bumpJ]; ring
+
+theorem fiberIndex_bumpK {m : ℕ} (v : Vertex m) :
+    fiberIndex (bumpK v) = fiberIndex v + 1 := by
+  simp [fiberIndex, bumpK]; ring
+
+/-- Every step of cycle 0 advances the fiber index s by 1 (mod m).
+    This is the "layered" structure of the digraph. -/
+theorem fiberIndex_stepCycle0 {m : ℕ} [NeZero m] (v : Vertex m) :
+    fiberIndex (stepCycle0 m v) = fiberIndex v + 1 := by
+  simp only [stepCycle0]
+  split
+  · split <;> simp_all [fiberIndex_bumpI, fiberIndex_bumpK]
+  · split
+    · split <;> simp_all [fiberIndex_bumpJ, fiberIndex_bumpK]
+    · split <;> simp_all [fiberIndex_bumpK, fiberIndex_bumpJ]
