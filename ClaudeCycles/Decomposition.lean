@@ -32,44 +32,7 @@ theorem arcs_form_permutation {m : ℕ} [NeZero m] (hm : m ≥ 3)
   simp only [cycleDir, fiberIndex]
   have hi := zmod_val_bound i
   have hj := zmod_val_bound j
-  -- Split on s = 0
-  constructor
-  · -- cycle 0 ≠ cycle 1: always distinct
-    split <;> split <;> simp_all (config := { decide := true }) [ArcDir.noConfusion]
-    · split <;> simp [ArcDir.noConfusion]
-    · split <;> simp [ArcDir.noConfusion]
-  constructor
-  · -- cycle 0 ≠ cycle 2
-    split
-    · -- s.val = 0
-      split
-      · -- j.val = m-1
-        split
-        · omega -- j.val < m-1 contradicts j.val = m-1
-        · simp [ArcDir.noConfusion]
-      · -- j.val ≠ m-1
-        split
-        · simp [ArcDir.noConfusion]
-        · omega -- j.val ≥ m-1 contradicts j.val < m
-    · split
-      · -- s.val = m-1
-        split <;> simp [ArcDir.noConfusion]
-      · -- 0 < s < m-1
-        split
-        · -- i.val = m-1
-          split
-          · omega -- i.val < m-1 contradicts i.val = m-1
-          · simp [ArcDir.noConfusion]
-        · -- i.val ≠ m-1
-          split
-          · simp [ArcDir.noConfusion]
-          · omega -- i.val ≥ m-1 contradicts i.val < m
-  · -- cycle 1 ≠ cycle 2
-    split
-    · split <;> simp [ArcDir.noConfusion]
-    · split
-      · split <;> simp [ArcDir.noConfusion]
-      · split <;> simp [ArcDir.noConfusion]
+  grind
 
 /-- **Arc Decomposition**: For all m ≥ 3, at every vertex the three cycles
     take three distinct arc directions, perfectly partitioning all 3m³ arcs. -/
