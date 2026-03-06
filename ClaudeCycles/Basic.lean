@@ -133,6 +133,31 @@ theorem fiberIndex_bumpK {m : ℕ} (v : Vertex m) :
     fiberIndex (bumpK v) = fiberIndex v + 1 := by
   simp [fiberIndex, bumpK]; ring
 
+/-! ### iterStep utilities -/
+
+/-- iterStep can be split at a boundary. -/
+theorem iterStep_append {α : Type*} (f : α → α) (v : α) (a b : ℕ) :
+    iterStep f (iterStep f v a) b = iterStep f v (a + b) := by
+  induction b with
+  | zero => simp [iterStep]
+  | succ b ih =>
+    change f (iterStep f (iterStep f v a) b) = f (iterStep f v (a + b))
+    rw [ih]
+
+/-- Iterated bumpJ on a vertex. -/
+theorem iterStep_bumpJ {m : ℕ} (i j k : ZMod m) (n : ℕ) :
+    iterStep bumpJ (i, j, k) n = (i, j + (n : ZMod m), k) := by
+  induction n with
+  | zero => simp [iterStep]
+  | succ n ih => simp only [iterStep, ih, bumpJ]; congr 1; push_cast; ring
+
+/-- Iterated bumpK on a vertex. -/
+theorem iterStep_bumpK {m : ℕ} (i j k : ZMod m) (n : ℕ) :
+    iterStep bumpK (i, j, k) n = (i, j, k + (n : ZMod m)) := by
+  induction n with
+  | zero => simp [iterStep]
+  | succ n ih => simp only [iterStep, ih, bumpK]; congr 1; push_cast; ring
+
 /-- Every step of cycle 0 advances the fiber index s by 1 (mod m).
     This is the "layered" structure of the digraph. -/
 theorem fiberIndex_stepCycle0 {m : ℕ} [NeZero m] (v : Vertex m) :
@@ -143,3 +168,51 @@ theorem fiberIndex_stepCycle0 {m : ℕ} [NeZero m] (v : Vertex m) :
   · split
     · split <;> simp_all [fiberIndex_bumpJ, fiberIndex_bumpK]
     · split <;> simp_all [fiberIndex_bumpK, fiberIndex_bumpJ]
+
+/-- Fiber index after t steps of stepCycle0. -/
+theorem fiberIndex_iterStep {m : ℕ} [NeZero m] (v : Vertex m) (t : ℕ) :
+    fiberIndex (iterStep (stepCycle0 m) v t) = fiberIndex v + (t : ZMod m) := by
+  induction t with
+  | zero => simp [iterStep]
+  | succ t ih =>
+    change fiberIndex (stepCycle0 m (iterStep (stepCycle0 m) v t)) = _
+    rw [fiberIndex_stepCycle0, ih]; push_cast; ring
+
+/-- Every step of cycle 1 advances the fiber index by 1. -/
+theorem fiberIndex_stepCycle1 {m : ℕ} [NeZero m] (v : Vertex m) :
+    fiberIndex (stepCycle1 m v) = fiberIndex v + 1 := by
+  simp only [stepCycle1]
+  split
+  · simp [fiberIndex_bumpJ]
+  · split
+    · split <;> simp_all [fiberIndex_bumpK, fiberIndex_bumpJ]
+    · simp [fiberIndex_bumpI]
+
+/-- Every step of cycle 2 advances the fiber index by 1. -/
+theorem fiberIndex_stepCycle2 {m : ℕ} [NeZero m] (v : Vertex m) :
+    fiberIndex (stepCycle2 m v) = fiberIndex v + 1 := by
+  simp only [stepCycle2]
+  split
+  · split <;> simp_all [fiberIndex_bumpI, fiberIndex_bumpK]
+  · split
+    · simp [fiberIndex_bumpI]
+    · split <;> simp_all [fiberIndex_bumpK, fiberIndex_bumpJ]
+
+/-! ### ZMod helpers -/
+
+theorem zmod_val_zero_eq {m : ℕ} [NeZero m] (a : ZMod m) (h : a.val = 0) :
+    a = 0 := by
+  rw [← ZMod.natCast_zmod_val a, h]; simp
+
+theorem natCast_m_sub_one {m : ℕ} [NeZero m] (hm : m ≥ 1) :
+    ((m - 1 : ℕ) : ZMod m) = -1 := by
+  have h : ((m - 1 : ℕ) : ZMod m) + 1 = 0 := by
+    have : ((m - 1 + 1 : ℕ) : ZMod m) = 0 := by
+      rw [Nat.sub_add_cancel hm]; exact_mod_cast ZMod.natCast_self m
+    rwa [Nat.cast_add, Nat.cast_one] at this
+  exact eq_neg_of_add_eq_zero_left h
+
+theorem val_neg_one {m : ℕ} [NeZero m] (hm : m ≥ 1) :
+    (-1 : ZMod m).val = m - 1 := by
+  rw [show (-1 : ZMod m) = ((m - 1 : ℕ) : ZMod m) from (natCast_m_sub_one hm).symm,
+      ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]

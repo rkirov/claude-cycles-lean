@@ -58,6 +58,26 @@ example : iterStep (stepCycle0 5) start5_c0 125 = start5_c0 := by native_decide
 example : (List.range 125).map (iterStep (stepCycle0 5) start5_c0) |>.Nodup := by
   native_decide
 
+/-- Verify: cycle 1 for m = 5 returns to start after 125 steps. -/
+example : iterStep (stepCycle1 5) (0 : Vertex 5) 125 = (0 : Vertex 5) := by native_decide
+
+/-- Verify: all 125 vertices in cycle 1 for m = 5 are distinct. -/
+example : (List.range 125).map (iterStep (stepCycle1 5) (0 : Vertex 5)) |>.Nodup := by
+  native_decide
+
+/-- Verify: cycle 2 for m = 5 returns to start after 125 steps. -/
+example : iterStep (stepCycle2 5) (0 : Vertex 5) 125 = (0 : Vertex 5) := by native_decide
+
+/-- Verify: all 125 vertices in cycle 2 for m = 5 are distinct. -/
+example : (List.range 125).map (iterStep (stepCycle2 5) (0 : Vertex 5)) |>.Nodup := by
+  native_decide
+
+/-- Verify: arc decomposition for m = 5. -/
+example : ∀ v : Vertex 5,
+    cycleDir 5 0 v ≠ cycleDir 5 1 v ∧
+    cycleDir 5 0 v ≠ cycleDir 5 2 v ∧
+    cycleDir 5 1 v ≠ cycleDir 5 2 v := by native_decide
+
 end M5
 
 section M7
@@ -69,5 +89,25 @@ example : iterStep (stepCycle0 7) ((0 : ZMod 7), 6, 2) 343 =
 /-- Verify: all 343 vertices in cycle 0 for m = 7 are distinct. -/
 example : (List.range 343).map (iterStep (stepCycle0 7) ((0 : ZMod 7), 6, 2))
     |>.Nodup := by native_decide
+
+/-- Verify: cycle 1 for m = 7 returns to start after 343 steps. -/
+example : iterStep (stepCycle1 7) (0 : Vertex 7) 343 = (0 : Vertex 7) := by native_decide
+
+/-- Verify: all 343 vertices in cycle 1 for m = 7 are distinct. -/
+example : (List.range 343).map (iterStep (stepCycle1 7) (0 : Vertex 7))
+    |>.Nodup := by native_decide
+
+/-- Verify: cycle 2 for m = 7 returns to start after 343 steps. -/
+example : iterStep (stepCycle2 7) (0 : Vertex 7) 343 = (0 : Vertex 7) := by native_decide
+
+/-- Verify: all 343 vertices in cycle 2 for m = 7 are distinct. -/
+example : (List.range 343).map (iterStep (stepCycle2 7) (0 : Vertex 7))
+    |>.Nodup := by native_decide
+
+/-- Verify: arc decomposition for m = 7. -/
+example : ∀ v : Vertex 7,
+    cycleDir 7 0 v ≠ cycleDir 7 1 v ∧
+    cycleDir 7 0 v ≠ cycleDir 7 2 v ∧
+    cycleDir 7 1 v ≠ cycleDir 7 2 v := by native_decide
 
 end M7
