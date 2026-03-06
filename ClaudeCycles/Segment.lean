@@ -29,13 +29,13 @@ theorem step_nonzero_bumpJ {m : ℕ} [NeZero m] (hm : m ≥ 2) (v : Vertex m)
 theorem step_s0_bumpK {m : ℕ} [NeZero m] (v : Vertex m)
     (hs : (fiberIndex v).val = 0) (hj : v.2.1.val ≠ m - 1) :
     stepCycle0 m v = bumpK v := by
-  simp only [stepCycle0]; split_ifs <;> first | rfl | omega
+  simp only [stepCycle0]; split_ifs with h1 h2 <;> simp_all
 
 /-- At s = 0 with j = m-1, stepCycle0 bumps i. -/
 theorem step_s0_bumpI {m : ℕ} [NeZero m] (v : Vertex m)
     (hs : (fiberIndex v).val = 0) (hj : v.2.1.val = m - 1) :
     stepCycle0 m v = bumpI v := by
-  simp only [stepCycle0]; split_ifs <;> first | rfl | omega
+  simp only [stepCycle0]; split_ifs with h1 h2 <;> simp_all
 
 /-- At s = m-1 with i > 0, stepCycle0 bumps j. -/
 theorem step_sm1_bumpJ {m : ℕ} [NeZero m] (hm : m ≥ 2) (v : Vertex m)
@@ -177,8 +177,10 @@ theorem segment_first {m : ℕ} [NeZero m] (hm : m ≥ 3)
   rw [first_phase_bumpJ hm j k hjk (m - 2) le_rfl]
   -- Last step: s=m-1, i=0 → bumpK
   simp only [iterStep]
-  have hfib_last : (fiberIndex ((0 : ZMod m), j + ((m - 2 : ℕ) : ZMod m), k + 1)).val = m - 1 := by
-    have : fiberIndex ((0 : ZMod m), j + ((m - 2 : ℕ) : ZMod m), k + 1) = ((m - 1 : ℕ) : ZMod m) := by
+  have hfib_last :
+      (fiberIndex ((0 : ZMod m), j + ((m - 2 : ℕ) : ZMod m), k + 1)).val = m - 1 := by
+    have : fiberIndex ((0 : ZMod m), j + ((m - 2 : ℕ) : ZMod m), k + 1) =
+        ((m - 1 : ℕ) : ZMod m) := by
       simp only [fiberIndex]
       rw [show (0 : ZMod m) + (j + ((m - 2 : ℕ) : ZMod m)) + (k + 1) =
         (j + k) + (((m - 2 : ℕ) : ZMod m) + 1) from by ring, hjk, zero_add,
@@ -189,9 +191,9 @@ theorem segment_first {m : ℕ} [NeZero m] (hm : m ≥ 3)
     ((0 : ZMod m), j + ((m - 2 : ℕ) : ZMod m), k + 1) hfib_last
     (show ((0 : ZMod m), j + ((m - 2 : ℕ) : ZMod m), k + 1).1.val = 0 from ZMod.val_zero)
   rw [hstep, bumpK]
-  ext <;> simp
-  · show j + ((m - 2 : ℕ) : ZMod m) = j - 2
-    rw [Nat.cast_sub (by omega : 2 ≤ m)]
+  ext
+  · rfl
+  · rw [Nat.cast_sub (by omega : 2 ≤ m)]
     simp only [ZMod.natCast_self, zero_sub]; ring_nf
   · ring_nf
 
@@ -214,7 +216,8 @@ theorem last_phase_bumpK {m : ℕ} [NeZero m] (hm : m ≥ 3)
       rw [hfib, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]; omega
     have hi_val : ((-1 : ZMod m), j, k + 1 + (t : ZMod m)).1.val = m - 1 :=
       val_neg_one (by omega)
-    have hstep := step_last_mid_bumpK ((-1 : ZMod m), j, k + 1 + (t : ZMod m)) hfib_pos hfib_lt hi_val
+    have hstep := step_last_mid_bumpK
+      ((-1 : ZMod m), j, k + 1 + (t : ZMod m)) hfib_pos hfib_lt hi_val
     rw [hstep, bumpK]; congr 1; push_cast; ring_nf
 
 /-- Last segment (i = m-1): bump k, bump k (m-2 times), bump j at s=m-1.
@@ -243,19 +246,21 @@ theorem segment_last {m : ℕ} [NeZero m] (hm : m ≥ 3)
   rw [last_phase_bumpK hm j k hijk (m - 2) le_rfl]
   -- Last step: s=m-1, i=m-1 > 0 → bumpJ
   simp only [iterStep]
-  have hfib_last : (fiberIndex ((-1 : ZMod m), j, k + 1 + ((m - 2 : ℕ) : ZMod m))).val = m - 1 := by
-    have : fiberIndex ((-1 : ZMod m), j, k + 1 + ((m - 2 : ℕ) : ZMod m)) = ((m - 1 : ℕ) : ZMod m) := by
+  have hfib_last :
+      (fiberIndex ((-1 : ZMod m), j, k + 1 + ((m - 2 : ℕ) : ZMod m))).val = m - 1 := by
+    have : fiberIndex ((-1 : ZMod m), j, k + 1 + ((m - 2 : ℕ) : ZMod m)) =
+        ((m - 1 : ℕ) : ZMod m) := by
       simp only [fiberIndex]
       rw [show (-1 : ZMod m) + j + (k + 1 + ((m - 2 : ℕ) : ZMod m)) =
         ((-1 : ZMod m) + j + k) + (1 + ((m - 2 : ℕ) : ZMod m)) from by ring, hijk, zero_add,
         ← Nat.cast_one, ← Nat.cast_add, add_comm]; congr 1; omega
     rw [this, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   have hi_pos : ((-1 : ZMod m), j, k + 1 + ((m - 2 : ℕ) : ZMod m)).1.val > 0 := by
-    show (-1 : ZMod m).val > 0; rw [val_neg_one (by omega)]; omega
+    change (-1 : ZMod m).val > 0; rw [val_neg_one (by omega)]; omega
   have hstep := step_sm1_bumpJ (by omega : m ≥ 2)
     ((-1 : ZMod m), j, k + 1 + ((m - 2 : ℕ) : ZMod m)) hfib_last hi_pos
   rw [hstep, bumpJ]
-  show ((-1 : ZMod m), j + 1, k + 1 + ((m - 2 : ℕ) : ZMod m)) = (-1, j + 1, k - 1)
+  change ((-1 : ZMod m), j + 1, k + 1 + ((m - 2 : ℕ) : ZMod m)) = (-1, j + 1, k - 1)
   congr 1
   rw [Nat.cast_sub (by omega : 2 ≤ m)]
   simp only [ZMod.natCast_self, zero_sub]; ring_nf
@@ -267,7 +272,7 @@ theorem segment_last {m : ℕ} [NeZero m] (hm : m ≥ 3)
     i is constant and s = i+j+k determines j+k, knowing (s, j) uniquely
     determines the vertex. Within a segment j changes monotonically (or k does),
     so different fiber positions give different j (or k) values. -/
-theorem segment_injective {m : ℕ} [NeZero m] (hm : m ≥ 3)
+theorem segment_injective {m : ℕ} [NeZero m] (_hm : m ≥ 3)
     (v : Vertex m)
     (t₁ t₂ : Fin m) (hne : t₁ ≠ t₂) :
     iterStep (stepCycle0 m) v t₁.val ≠ iterStep (stepCycle0 m) v t₂.val := by

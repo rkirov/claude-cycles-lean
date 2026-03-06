@@ -114,6 +114,23 @@ def cycleDir (m : ℕ) [NeZero m] (c : Fin 3) (v : Vertex m) : ArcDir :=
     else (if v.1.val < m - 1 then .bK else .bJ)
   | ⟨n + 3, h⟩ => absurd h (by omega)
 
+/-! ### Consistency: step functions match arc directions -/
+
+theorem stepCycle0_cycleDir {m : ℕ} [NeZero m] (v : Vertex m) :
+    stepCycle0 m v = match cycleDir m 0 v with
+      | .bI => bumpI v | .bJ => bumpJ v | .bK => bumpK v := by
+  simp only [stepCycle0, cycleDir]; split_ifs <;> rfl
+
+theorem stepCycle1_cycleDir {m : ℕ} [NeZero m] (v : Vertex m) :
+    stepCycle1 m v = match cycleDir m 1 v with
+      | .bI => bumpI v | .bJ => bumpJ v | .bK => bumpK v := by
+  simp only [stepCycle1, cycleDir]; split_ifs <;> rfl
+
+theorem stepCycle2_cycleDir {m : ℕ} [NeZero m] (v : Vertex m) :
+    stepCycle2 m v = match cycleDir m 2 v with
+      | .bI => bumpI v | .bJ => bumpJ v | .bK => bumpK v := by
+  simp only [stepCycle2, cycleDir]; split_ifs <;> rfl
+
 /-- Iterated application of a step function. -/
 def iterStep {α : Type*} (step : α → α) (v : α) : ℕ → α
   | 0 => v

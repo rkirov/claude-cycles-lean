@@ -9,35 +9,9 @@ This is the main result from Don Knuth's "Claude's Cycles" (2026).
 -/
 
 import ClaudeCycles.Cycle0
+import ClaudeCycles.Cycle1
+import ClaudeCycles.Cycle2
 import ClaudeCycles.Decomposition
-
-/-! ### Cycle 1 is Hamiltonian -/
-
-/-- Cycle 1 is surjective (visits all m³ vertices). -/
-theorem cycle1_surjective (m : ℕ) [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1) :
-    Function.Surjective (fun (t : Fin (m ^ 3)) =>
-      iterStep (stepCycle1 m) (0 : Vertex m) t.val) := by
-  sorry
-
-/-- Cycle 1 is bijective. -/
-theorem cycle1_bijective (m : ℕ) [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1) :
-    Function.Bijective (fun (t : Fin (m ^ 3)) =>
-      iterStep (stepCycle1 m) (0 : Vertex m) t.val) := by
-  sorry
-
-/-! ### Cycle 2 is Hamiltonian -/
-
-/-- Cycle 2 is surjective (visits all m³ vertices). -/
-theorem cycle2_surjective (m : ℕ) [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1) :
-    Function.Surjective (fun (t : Fin (m ^ 3)) =>
-      iterStep (stepCycle2 m) (0 : Vertex m) t.val) := by
-  sorry
-
-/-- Cycle 2 is bijective. -/
-theorem cycle2_bijective (m : ℕ) [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1) :
-    Function.Bijective (fun (t : Fin (m ^ 3)) =>
-      iterStep (stepCycle2 m) (0 : Vertex m) t.val) := by
-  sorry
 
 /-! ### Main Theorem -/
 

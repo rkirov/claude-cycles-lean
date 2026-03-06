@@ -10,6 +10,7 @@ Following Knuth's proof structure:
 import ClaudeCycles.Basic
 import ClaudeCycles.Segment
 import Mathlib.Data.ZMod.Basic
+
 import Mathlib.Tactic
 
 /-! ### Block entry points -/
@@ -28,7 +29,7 @@ theorem stepCycle0_fst {m : ℕ} [NeZero m] (v : Vertex m) :
     (stepCycle0 m v).1 =
       if (fiberIndex v).val = 0 ∧ v.2.1.val = m - 1 then v.1 + 1 else v.1 := by
   simp only [stepCycle0, fiberIndex]
-  split_ifs with h1 h2 h3 h4 h5 <;> simp_all [bumpI, bumpJ, bumpK] <;> omega
+  split_ifs with h1 h2 h3 h4 h5 <;> simp_all [bumpI, bumpJ, bumpK]
 
 /-- i is preserved when fiberIndex ≠ 0. -/
 theorem stepCycle0_fst_of_fib_ne_zero {m : ℕ} [NeZero m] (v : Vertex m)
@@ -46,7 +47,7 @@ theorem stepCycle0_fst_of_j_ne {m : ℕ} [NeZero m] (v : Vertex m)
 private theorem pre_segment_middle {m : ℕ} [NeZero m] (hm : m ≥ 3)
     (n : ZMod m) (hn_pos : n.val > 0) (hn_lt : n.val < m - 1) :
     iterStep (stepCycle0 m) (blockEntry m n) (m - 1) = (n, -2, 2 - n) := by
-  show iterStep (stepCycle0 m) (n, -1, 2 - n) (m - 1) = (n, -2, 2 - n)
+  change iterStep (stepCycle0 m) (n, -1, 2 - n) (m - 1) = (n, -2, 2 - n)
   have h := middle_phase hm n (-1) (1 - n) (by ring) hn_pos hn_lt (m - 1) le_rfl
   simp only [show (1 : ZMod m) - n + 1 = 2 - n from by ring] at h
   rw [h]; congr 1; rw [natCast_m_sub_one (by omega)]; ring
@@ -78,7 +79,7 @@ private theorem segment_chain_middle {m : ℕ} [NeZero m] (hm : m ≥ 3)
       have : n + (-2 - (r : ZMod m)) + (2 - n + (r : ZMod m)) = 0 := by ring
       rw [this]; exact ZMod.val_zero
     rw [segment_middle hm n (-2 - ↑r) (2 - n + ↑r) hs hj hn_pos hn_lt]
-    congr 1 <;> push_cast <;> ring_nf
+    congr 1; push_cast; ring_nf
 
 /-! ### Pre-segments and segment chaining for i=0 -/
 
@@ -104,14 +105,15 @@ private theorem pre_segment_first {m : ℕ} [NeZero m] (hm : m ≥ 3) :
   simp only [iterStep]
   have hfib : (fiberIndex ((0 : ZMod m), -1 + ((m - 2 : ℕ) : ZMod m), 2)).val = m - 1 := by
     have hm2 : ((m - 2 : ℕ) : ZMod m) = -2 := by
-      rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp [ZMod.natCast_self]
+      rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp
     have : fiberIndex ((0 : ZMod m), -1 + ((m - 2 : ℕ) : ZMod m), 2) = -1 := by
       simp only [fiberIndex, zero_add, hm2]; ring
     rw [this, val_neg_one (by omega)]
-  rw [step_sm1_bumpK (by omega) _ hfib (show (0 : ZMod m).val = 0 from ZMod.val_zero)]
+  rw [step_sm1_bumpK (by omega) _ hfib
+    (show (0 : ZMod m).val = 0 from ZMod.val_zero)]
   simp only [bumpK]; congr 1
   rw [show ((m - 2 : ℕ) : ZMod m) = -2 from by
-    rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp [ZMod.natCast_self]]
+    rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp]
   ring
 
 /-- j = -3 - 2r ≠ -1 in ZMod m when m is odd and r < m-1. -/
@@ -123,7 +125,8 @@ private theorem neg_three_sub_two_ne_neg_one {m : ℕ} [NeZero m] (hm : m ≥ 3)
     ZMod.val_injective m (by rw [h, val_neg_one (by omega)])
   have h2 : 2 * (r : ZMod m) = -2 := by linear_combination -h1
   have h3 : (2 : ZMod m) * ((r : ZMod m) + 1) = 0 := by linear_combination h2
-  have hunit := (ZMod.isUnit_iff_coprime 2 m).mpr (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr hm_odd))
+  have hunit := (ZMod.isUnit_iff_coprime 2 m).mpr
+    (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr hm_odd))
   have h4 : (r : ZMod m) + 1 = 0 := by
     rw [mul_comm] at h3
     exact_mod_cast hunit.mul_left_eq_zero.mp h3
@@ -150,7 +153,7 @@ private theorem segment_chain_first {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd 
       have : (-3 - 2 * (r : ZMod m)) + (3 + 2 * (r : ZMod m)) = 0 := by ring
       rw [this]; exact ZMod.val_zero
     rw [segment_first hm (-3 - 2 * ↑r) (3 + 2 * ↑r) hs' hj]
-    congr 1 <;> push_cast <;> ring_nf
+    congr 1; push_cast; ring_nf
 
 /-! ### Pre-segments and segment chaining for i=m-1 -/
 
@@ -172,19 +175,21 @@ private theorem pre_segment_last {m : ℕ} [NeZero m] (hm : m ≥ 3) :
   rw [last_phase_bumpK hm (-1) 2 hijk (m - 2) le_rfl]
   -- Phase 2: s=m-1, i=m-1>0 → bumpJ
   simp only [iterStep]
-  have hfib : (fiberIndex ((-1 : ZMod m), -1, 2 + 1 + ((m - 2 : ℕ) : ZMod m))).val = m - 1 := by
-    have : fiberIndex ((-1 : ZMod m), -1, 2 + 1 + ((m - 2 : ℕ) : ZMod m)) = ((m - 1 : ℕ) : ZMod m) := by
+  have hfib :
+      (fiberIndex ((-1 : ZMod m), -1, 2 + 1 + ((m - 2 : ℕ) : ZMod m))).val = m - 1 := by
+    have : fiberIndex ((-1 : ZMod m), -1, 2 + 1 + ((m - 2 : ℕ) : ZMod m)) =
+        ((m - 1 : ℕ) : ZMod m) := by
       simp only [fiberIndex]
       rw [show (-1 : ZMod m) + -1 + (2 + 1 + ((m - 2 : ℕ) : ZMod m)) =
         ((m - 2 : ℕ) : ZMod m) + 1 from by ring,
         ← Nat.cast_one, ← Nat.cast_add]; congr 1; omega
     rw [this, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   have hi_pos : ((-1 : ZMod m), -1, 2 + 1 + ((m - 2 : ℕ) : ZMod m)).1.val > 0 := by
-    show (-1 : ZMod m).val > 0; rw [val_neg_one (by omega)]; omega
+    change (-1 : ZMod m).val > 0; rw [val_neg_one (by omega)]; omega
   rw [step_sm1_bumpJ (by omega) _ hfib hi_pos, bumpJ]
   congr 1
   rw [show ((m - 2 : ℕ) : ZMod m) = -2 from by
-    rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp [ZMod.natCast_self]]
+    rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp]
   ring
 
 /-- Helper: r ≠ m-1 as ZMod val when r < m-1. -/
@@ -207,7 +212,7 @@ private theorem segment_chain_last {m : ℕ} [NeZero m] (hm : m ≥ 3)
       have : (-1 : ZMod m) + (r : ZMod m) + (1 - (r : ZMod m)) = 0 := by ring
       rw [this]; exact ZMod.val_zero
     rw [segment_last hm (↑r) (1 - ↑r) hs hj]
-    congr 1 <;> push_cast <;> ring_nf
+    congr 1; push_cast; ring_nf
 
 /-! ### block_exit: blocks connect -/
 
@@ -309,7 +314,7 @@ private theorem block_exit_last {m : ℕ} [NeZero m] (hm : m ≥ 3) :
   rw [step_s0_bumpI _ hfib hjval]
   simp only [blockEntry, bumpI]
   have hm1 : ((m - 1 : ℕ) : ZMod m) = -1 := natCast_m_sub_one (by omega)
-  ext <;> simp [hm1] <;> ring
+  ext <;> (simp [hm1]; try ring)
 
 theorem block_exit {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1)
     (n : ZMod m) :
