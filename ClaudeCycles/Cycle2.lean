@@ -31,12 +31,12 @@ theorem fiberIndex_iterStep_cycle2 {m : ℕ} [NeZero m] (v : Vertex m) (t : ℕ)
 theorem stepCycle2_s0_bumpI {m : ℕ} [NeZero m] (v : Vertex m)
     (hs : (fiberIndex v).val = 0) (hj : v.2.1.val < m - 1) :
     stepCycle2 m v = bumpI v := by
-  simp only [stepCycle2]; split_ifs <;> (first | rfl | omega)
+  simp only [stepCycle2]; split_ifs; rfl
 
-theorem stepCycle2_s0_bumpK {m : ℕ} [NeZero m] (hm : m ≥ 2) (v : Vertex m)
+theorem stepCycle2_s0_bumpK {m : ℕ} [NeZero m] (_hm : m ≥ 2) (v : Vertex m)
     (hs : (fiberIndex v).val = 0) (hj : ¬ v.2.1.val < m - 1) :
     stepCycle2 m v = bumpK v := by
-  simp only [stepCycle2]; split_ifs <;> (first | rfl | omega)
+  simp only [stepCycle2]; split_ifs; rfl
 
 theorem stepCycle2_mid_bumpK {m : ℕ} [NeZero m] (v : Vertex m)
     (hs_pos : (fiberIndex v).val > 0) (hs_lt : (fiberIndex v).val < m - 1)
@@ -84,7 +84,7 @@ theorem cycle2_mid_bumpK {m : ℕ} [NeZero m] (hm : m ≥ 3)
       rw [hfib, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]; omega
     have hi_still : (i + 1 : ZMod m).val < m - 1 := hi_lt
     rw [stepCycle2_mid_bumpK _ hfib_pos hfib_lt (by exact hi_still), bumpK]
-    congr 1; push_cast; ring
+    congr 1; push_cast; ring_nf
 
 /-- Exception mid phase: i = m-1, all steps are bumpJ. -/
 theorem cycle2_mid_bumpJ {m : ℕ} [NeZero m] (hm : m ≥ 3)
@@ -105,7 +105,7 @@ theorem cycle2_mid_bumpJ {m : ℕ} [NeZero m] (hm : m ≥ 3)
       rw [hfib, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]; omega
     have hi_still : ¬ (i + 1 : ZMod m).val < m - 1 := by omega
     rw [stepCycle2_mid_bumpJ _ hfib_pos hfib_lt hi_still, bumpJ]
-    congr 1; push_cast; ring
+    congr 1; push_cast; ring_nf
 
 /-! ### Segment lemmas for cycle 2 -/
 
@@ -224,7 +224,7 @@ theorem cycle2_segment_s0_exc {m : ℕ} [NeZero m] (hm : m ≥ 3)
       have hfib_lt : (fiberIndex (i, j, k + 1 + (t : ZMod m))).val < m - 1 := by
         rw [hfib, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]; omega
       rw [stepCycle2_mid_bumpK _ hfib_pos hfib_lt (by exact hi), bumpK]
-      congr 1; push_cast; ring
+      congr 1; push_cast; ring_nf
   rw [hmid (m - 2) le_rfl]
   simp only [iterStep]
   have hfib_last : (fiberIndex (i, j, k + 1 + ((m - 2 : ℕ) : ZMod m))).val = m - 1 := by
@@ -235,7 +235,7 @@ theorem cycle2_segment_s0_exc {m : ℕ} [NeZero m] (hm : m ≥ 3)
         ← Nat.cast_one, ← Nat.cast_add]; congr 1; omega
     rw [this, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   rw [stepCycle2_sm1 (by omega) _ hfib_last, bumpI]
-  congr 1; rw [m_sub_2_eq_neg_2 hm]; ring
+  congr 1; rw [m_sub_2_eq_neg_2 hm]; ring_nf
 
 /-- Case D: Both exceptions. s=0 bumpK, mid bumpJ (i=m-1), s=m-1 bumpI.
     Result: i+1, j+(m-2), k+1. But i=m-1 so i+1=0. -/
@@ -274,7 +274,7 @@ theorem cycle2_segment_both_exc {m : ℕ} [NeZero m] (hm : m ≥ 3)
         rw [hfib, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]; omega
       have : ¬ i.val < m - 1 := by omega
       rw [stepCycle2_mid_bumpJ _ hfib_pos hfib_lt this, bumpJ]
-      congr 1; push_cast; ring
+      congr 1; push_cast; ring_nf
   rw [hmid (m - 2) le_rfl]
   simp only [iterStep]
   have hfib_last : (fiberIndex (i, j + ((m - 2 : ℕ) : ZMod m), k + 1)).val = m - 1 := by
@@ -286,7 +286,7 @@ theorem cycle2_segment_both_exc {m : ℕ} [NeZero m] (hm : m ≥ 3)
     rw [this, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   rw [stepCycle2_sm1 (by omega) _ hfib_last, bumpI]
   have hm2 := m_sub_2_eq_neg_2 hm
-  ext <;> simp [hm2] <;> ring
+  ext <;> (simp [hm2]; try ring)
 
 /-! ### Normal block: j₀ < m-1 throughout -/
 
@@ -325,7 +325,7 @@ theorem cycle2_segments_normal {m : ℕ} [NeZero m] (hm : m ≥ 3)
       have : i₀ + 2 * (r : ZMod m) + j₀ + (k₀ - 2 * (r : ZMod m)) = i₀ + j₀ + k₀ := by ring
       rw [this]; exact hijk
     rw [cycle2_segment_normal hm _ _ _ hs hj (hnorm r (by omega))]
-    congr 1 <;> push_cast <;> ring
+    congr 1 <;> push_cast <;> ring_nf
 
 /-! ### Exception block (j=m-1): chain case C segments + case D at end -/
 
@@ -347,7 +347,7 @@ theorem cycle2_segments_s0_exc {m : ℕ} [NeZero m] (hm : m ≥ 3)
       rw [this]; exact hijk
     have hj' : ¬ j₀.val < m - 1 := hj
     rw [cycle2_segment_s0_exc hm _ _ _ hs hj' (hi_lt r (by omega))]
-    congr 1 <;> push_cast <;> ring
+    congr 1 <;> push_cast <;> ring_nf
 
 /-! ### Block structure: m² steps -/
 
@@ -378,7 +378,7 @@ theorem cycle2_block_normal {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 
       2 * ((m - 1 : ℕ) : ZMod m) + 1 from by ring]
     exact val_two_mul_m1 hm hm_odd
   rw [cycle2_segment_mid_exc hm _ _ _ hs hj hi1]
-  congr 1 <;> rw [natCast_m_sub_one (by omega)] <;> ring
+  congr 1 <;> rw [natCast_m_sub_one (by omega)] <;> ring_nf
 
 /-- Exception block: starting at (0, j₀, -j₀) with j₀.val = m-1. -/
 theorem cycle2_block_exc {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1)
@@ -407,7 +407,7 @@ theorem cycle2_block_exc {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1
     rw [show (0 : ZMod m) + ((m - 1 : ℕ) : ZMod m) = ((m - 1 : ℕ) : ZMod m) from by ring]
     rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]; omega
   rw [cycle2_segment_both_exc hm _ _ _ hs hj hi]
-  congr 1 <;> rw [natCast_m_sub_one (by omega)] <;> ring
+  congr 1 <;> rw [natCast_m_sub_one (by omega)] <;> ring_nf
 
 /-- Unified block formula: works regardless of j₀. -/
 theorem cycle2_block {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1)
@@ -432,7 +432,7 @@ theorem cycle2_orbit_block_entry {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m
       have : -(2 * (n : ZMod m)) + 2 * (n : ZMod m) = 0 := by ring
       rw [this]; exact ZMod.val_zero
     rw [cycle2_block hm hm_odd _ _ hjk]
-    congr 1 <;> push_cast <;> ring
+    congr 1; push_cast; ring_nf
 
 theorem cycle2_period {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1) :
     iterStep (stepCycle2 m) (0 : Vertex m) (m ^ 3) = (0 : Vertex m) := by
@@ -552,7 +552,7 @@ private theorem cycle2_block_no_collision {m : ℕ} [NeZero m] (hm : m ≥ 3)
 /-! ### Global no-collision -/
 
 private theorem cycle2_no_collision {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1)
-    (a b : ℕ) (ha : a < m ^ 3) (hb : b < m ^ 3) (hlt : a < b)
+    (a b : ℕ) (_ha : a < m ^ 3) (hb : b < m ^ 3) (hlt : a < b)
     (hv : iterStep (stepCycle2 m) (0 : Vertex m) a =
           iterStep (stepCycle2 m) (0 : Vertex m) b) : False := by
   have hm2_pos : (0 : ℕ) < m ^ 2 := by positivity

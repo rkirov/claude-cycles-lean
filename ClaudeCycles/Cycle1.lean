@@ -29,7 +29,7 @@ theorem fiberIndex_iterStep_cycle1 {m : ℕ} [NeZero m] (v : Vertex m) (t : ℕ)
 theorem stepCycle1_s0 {m : ℕ} [NeZero m] (v : Vertex m)
     (hs : (fiberIndex v).val = 0) :
     stepCycle1 m v = bumpJ v := by
-  simp only [stepCycle1]; split_ifs <;> rfl
+  simp only [stepCycle1]; split_ifs; rfl
 
 theorem stepCycle1_mid {m : ℕ} [NeZero m] (v : Vertex m)
     (hs_pos : (fiberIndex v).val > 0) (hs_lt : (fiberIndex v).val < m - 1) :
@@ -41,7 +41,7 @@ theorem stepCycle1_sm1_bumpK {m : ℕ} [NeZero m] (hm : m ≥ 2) (v : Vertex m)
     stepCycle1 m v = bumpK v := by
   simp only [stepCycle1]; split_ifs <;> (first | rfl | omega)
 
-theorem stepCycle1_sm1_bumpJ {m : ℕ} [NeZero m] (hm : m ≥ 2) (v : Vertex m)
+theorem stepCycle1_sm1_bumpJ {m : ℕ} [NeZero m] (_hm : m ≥ 2) (v : Vertex m)
     (hs : (fiberIndex v).val = m - 1) (hi : v.1.val = 0) :
     stepCycle1 m v = bumpJ v := by
   simp only [stepCycle1]; split_ifs <;> (first | rfl | omega)
@@ -195,7 +195,7 @@ theorem cycle1_segments_no_exception {m : ℕ} [NeZero m] (hm : m ≥ 3)
         i₀ + j₀ + k₀ := by ring
       rw [this]; exact hijk
     rw [cycle1_segment_bumpK hm _ _ _ hs (hno_exc r (by omega))]
-    congr 1 <;> push_cast <;> ring
+    congr 1 <;> push_cast <;> ring_nf
 
 /-! ### Block structure: m² steps -/
 
@@ -225,7 +225,7 @@ theorem cycle1_block {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1)
       rw [m_sub_2_eq_neg_2 hm, natCast_m_sub_one (by omega)]; ring
     rw [this]; exact ZMod.val_zero
   rw [cycle1_segment_bumpJ hm _ _ _ hs hi_exc]
-  congr 1 <;> rw [natCast_m_sub_one (by omega)] <;> ring
+  congr 1 <;> rw [natCast_m_sub_one (by omega)] <;> ring_nf
 
 /-! ### Chaining blocks -/
 
@@ -241,7 +241,7 @@ theorem cycle1_orbit_block_entry {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m
       have : (n : ZMod m) + -(n : ZMod m) = 0 := by ring
       rw [this]; exact ZMod.val_zero
     rw [cycle1_block hm hm_odd _ _ hjk]
-    congr 1 <;> push_cast <;> ring
+    congr 1; push_cast; ring_nf
 
 theorem cycle1_period {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1) :
     iterStep (stepCycle1 m) (0 : Vertex m) (m ^ 3) = (0 : Vertex m) := by
@@ -320,7 +320,7 @@ private theorem cycle1_block_no_collision {m : ℕ} [NeZero m] (hm : m ≥ 3)
 /-! ### Global no-collision -/
 
 private theorem cycle1_no_collision {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1)
-    (a b : ℕ) (ha : a < m ^ 3) (hb : b < m ^ 3) (hlt : a < b)
+    (a b : ℕ) (_ha : a < m ^ 3) (hb : b < m ^ 3) (hlt : a < b)
     (hv : iterStep (stepCycle1 m) (0 : Vertex m) a =
           iterStep (stepCycle1 m) (0 : Vertex m) b) : False := by
   -- Decompose into blocks: a = ba*m² + ra, b = bb*m² + rb

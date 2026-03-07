@@ -50,7 +50,7 @@ private theorem pre_segment_middle {m : ℕ} [NeZero m] (hm : m ≥ 3)
   change iterStep (stepCycle0 m) (n, -1, 2 - n) (m - 1) = (n, -2, 2 - n)
   have h := middle_phase hm n (-1) (1 - n) (by ring) hn_pos hn_lt (m - 1) le_rfl
   simp only [show (1 : ZMod m) - n + 1 = 2 - n from by ring] at h
-  rw [h]; congr 1; rw [natCast_m_sub_one (by omega)]; ring
+  rw [h]; congr 1; rw [natCast_m_sub_one (by omega)]; ring_nf
 
 /-- Helper: -2 - r ≠ -1 in ZMod m when r < m - 1. -/
 private theorem neg_two_sub_ne_neg_one {m : ℕ} [NeZero m] (hm : m ≥ 3)
@@ -114,7 +114,7 @@ private theorem pre_segment_first {m : ℕ} [NeZero m] (hm : m ≥ 3) :
   simp only [bumpK]; congr 1
   rw [show ((m - 2 : ℕ) : ZMod m) = -2 from by
     rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp]
-  ring
+  ring_nf
 
 /-- j = -3 - 2r ≠ -1 in ZMod m when m is odd and r < m-1. -/
 private theorem neg_three_sub_two_ne_neg_one {m : ℕ} [NeZero m] (hm : m ≥ 3)
@@ -190,7 +190,7 @@ private theorem pre_segment_last {m : ℕ} [NeZero m] (hm : m ≥ 3) :
   congr 1
   rw [show ((m - 2 : ℕ) : ZMod m) = -2 from by
     rw [Nat.cast_sub (by omega : 2 ≤ m)]; simp]
-  ring
+  ring_nf
 
 /-- Helper: r ≠ m-1 as ZMod val when r < m-1. -/
 private theorem nat_val_ne_m_sub_one {m : ℕ} [NeZero m] (hm : m ≥ 2)
@@ -249,7 +249,7 @@ private theorem block_exit_middle {m : ℕ} [NeZero m] (hm : m ≥ 3)
     simp only [hj]; exact val_neg_one (by omega)
   rw [step_s0_bumpI _ hfib hjval]
   simp only [blockEntry, bumpI]; congr 1
-  rw [natCast_m_sub_one (by omega)]; ring
+  rw [natCast_m_sub_one (by omega)]; ring_nf
 
 /-- block_exit for i=0. -/
 private theorem block_exit_first {m : ℕ} [NeZero m] (hm : m ≥ 3) (hm_odd : m % 2 = 1) :

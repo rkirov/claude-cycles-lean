@@ -29,13 +29,13 @@ theorem step_nonzero_bumpJ {m : ℕ} [NeZero m] (hm : m ≥ 2) (v : Vertex m)
 theorem step_s0_bumpK {m : ℕ} [NeZero m] (v : Vertex m)
     (hs : (fiberIndex v).val = 0) (hj : v.2.1.val ≠ m - 1) :
     stepCycle0 m v = bumpK v := by
-  simp only [stepCycle0]; split_ifs with h1 h2 <;> simp_all
+  simp only [stepCycle0]; split_ifs; all_goals simp_all
 
 /-- At s = 0 with j = m-1, stepCycle0 bumps i. -/
 theorem step_s0_bumpI {m : ℕ} [NeZero m] (v : Vertex m)
     (hs : (fiberIndex v).val = 0) (hj : v.2.1.val = m - 1) :
     stepCycle0 m v = bumpI v := by
-  simp only [stepCycle0]; split_ifs with h1 h2 <;> simp_all
+  simp only [stepCycle0]; split_ifs; all_goals simp_all
 
 /-- At s = m-1 with i > 0, stepCycle0 bumps j. -/
 theorem step_sm1_bumpJ {m : ℕ} [NeZero m] (hm : m ≥ 2) (v : Vertex m)

@@ -166,14 +166,14 @@ theorem iterStep_bumpJ {m : ℕ} (i j k : ZMod m) (n : ℕ) :
     iterStep bumpJ (i, j, k) n = (i, j + (n : ZMod m), k) := by
   induction n with
   | zero => simp [iterStep]
-  | succ n ih => simp only [iterStep, ih, bumpJ]; congr 1; push_cast; ring
+  | succ n ih => simp only [iterStep, ih, bumpJ]; congr 1; push_cast; ring_nf
 
 /-- Iterated bumpK on a vertex. -/
 theorem iterStep_bumpK {m : ℕ} (i j k : ZMod m) (n : ℕ) :
     iterStep bumpK (i, j, k) n = (i, j, k + (n : ZMod m)) := by
   induction n with
   | zero => simp [iterStep]
-  | succ n ih => simp only [iterStep, ih, bumpK]; congr 1; push_cast; ring
+  | succ n ih => simp only [iterStep, ih, bumpK]; congr 1; push_cast; ring_nf
 
 /-- Every step of cycle 0 advances the fiber index s by 1 (mod m).
     This is the "layered" structure of the digraph. -/
