@@ -4,7 +4,33 @@
 
 *This section is reserved for human commentary by the repository maintainer.*
 
-<!-- Write your notes, context, observations, or narrative here. -->
+I was excited to read Knuth's announcement of Claude finding a solution to his 3D
+hamiltonian grid decomposition problem. I read the paper, but couldn't quite understand 
+the proof arguments. Also I really wished there was more visualization. I had a
+long conversation with claude asking it to explain various arguments and visualize. 
+
+At some point I was convinced there is a simpler proof composing the proofs of 2d
+serpentine solution in 3d. Since I am also interested in formalization I asked 
+Claude to start formalizing that proof strategy.
+
+However, what I was hoping to be a more beautiful proof did not pan out when I added cycles 1 and 2.
+Since I already had claude code spinning, I just left it grinding a proof as it see fit. In 
+roughly two days it completed the full proof.
+
+I have checked manually the core statements that they correctly represent the problem, but I would
+not say I fully grok the proof steps claude used. Seems like a lot of case-by-case analysis was
+involved and my eyes glaze over all the indices. I also do not fully grok Knuth's
+paper arguments as details seem to be missing in the paper. 
+
+It was still an interesting exercise to see what would claude produce on this task - 
+would it be able to complete the proof or not. So I am putting this slop-proof out there 
+for interested parties to see and comment.
+
+Lean takes surprisingly long time to check this project. I would be very interested if a human or AI
+can refactor the proof so it checks faster. Open PRs.
+
+Note, I plan to keep claude running for some extra days to see if it can prove the experimentally found even solution
+too.
 
 ---
 
