@@ -1,5 +1,22 @@
 # Claude's Cycles — Lean 4 Formalization
 
+## Author's Notes
+
+*This section is reserved for human commentary by the repository maintainer.*
+
+<!-- Write your notes, context, observations, or narrative here. -->
+
+---
+
+> **Note**: Everything below this line — including all Lean source code, proofs,
+> documentation, and this README — was written by Claude Opus 4.6 (Anthropic),
+> guided and directed by a human collaborator. The `EVEN_PROOF_PLAN.md` was
+> also produced by Claude.
+
+---
+
+## About
+
 A formal proof in Lean 4 + Mathlib of the main theorem from Don Knuth's
 **"Claude's Cycles"** (2026):
 
