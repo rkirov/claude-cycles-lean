@@ -11,7 +11,6 @@ on the fiber index s and the boundary conditions for i and j.
 import ClaudeCycles.Basic
 import Mathlib.Tactic
 
-
 /-! ### The direction assignments form a permutation at each vertex -/
 
 /-- Helper: ZMod m values have .val < m -/

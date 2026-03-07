@@ -9,12 +9,12 @@ Consider the digraph with m³ vertices (i,j,k) for 0 ≤ i,j,k < m, with three a
 each vertex: to (i⁺,j,k), (i,j⁺,k), and (i,j,k⁺), where i⁺ = (i+1) mod m.
 Find a decomposition of all arcs into three directed Hamiltonian m³-cycles, for all odd m > 1.
 
-## Claude's Solution (Cycle c = 0)
+## Contents
 
-Let s = (i + j + k) mod m.
-- When s = 0: bump i if j = m−1, otherwise bump k.
-- When 0 < s < m−1: bump k if i = m−1, otherwise bump j.
-- When s = m−1: bump j if i > 0, otherwise bump k.
+- Vertex type, bump functions (bumpI, bumpJ, bumpK)
+- Step functions for all three cycles (stepCycle0, stepCycle1, stepCycle2)
+- Arc direction function (cycleDir) and consistency with step functions
+- iterStep, fiberIndex, and ZMod helpers
 -/
 
 import Mathlib.Data.ZMod.Basic

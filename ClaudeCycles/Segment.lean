@@ -73,8 +73,6 @@ The proofs are purely mechanical: at each step, determine the fiber index
 (it advances by 1 mod m), check which branch of stepCycle0 applies, and
 apply the corresponding single-step lemma. -/
 
--- zmod_val_zero_eq, natCast_m_sub_one, val_neg_one are now in Basic.lean
-
 /-! ### Phase invariants for segment proofs -/
 
 /-- After the first bumpK step in a middle segment, t steps of stepCycle0
