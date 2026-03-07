@@ -124,6 +124,11 @@ Requires Lean 4 (v4.28.0) and Mathlib. Run:
 lake build
 ```
 
+## Other Formalizations
+
+- https://github.com/septract/claudes-cycles-lean
+- https://github.com/kim-em/KnuthClaudeLean
+
 ## References
 
 - Don Knuth, "Claude's Cycles" (2026).
