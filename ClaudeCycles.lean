@@ -6,3 +6,9 @@ import ClaudeCycles.Cycle1
 import ClaudeCycles.Cycle2
 import ClaudeCycles.Decomposition
 import ClaudeCycles.Main
+import ClaudeCycles.EvenBasic
+import ClaudeCycles.EvenArith
+import ClaudeCycles.EvenDecomp
+import ClaudeCycles.EvenSweep
+import ClaudeCycles.EvenInj
+import ClaudeCycles.EvenMain
