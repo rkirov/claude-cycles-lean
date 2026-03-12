@@ -12,19 +12,117 @@ import ClaudeCycles.EvenDecomp
 import ClaudeCycles.EvenSweep
 import ClaudeCycles.EvenInj
 
+/-! ### Helper: sweeping forward from a predecessor -/
+
+/-- Sweeping s steps from (evenPred)^s(v) recovers v,
+    provided v and all intermediate predecessors are in range. -/
+private theorem sweep_pred_cancel (m : ℕ) (hm : m ≥ 8) (heven : Even m)
+    (cIdx : Fin 3) (v : ℕ × ℕ × ℕ) (hv : inRange m v) (s : ℕ)
+    (hir : ∀ k, k ≤ s → inRange m ((evenPred m cIdx)^[k] v)) :
+    (evenSucc m cIdx)^[s] ((evenPred m cIdx)^[s] v) = v := by
+  induction s with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ' (evenPred m cIdx),
+        Function.comp_apply,
+        Function.iterate_succ' (evenSucc m cIdx),
+        Function.comp_apply]
+    have hir_n : inRange m ((evenPred m cIdx)^[n] v) := hir n (by omega)
+    rw [evenPred_right_inv m hm heven cIdx _ hir_n]
+    exact ih (fun k hk => hir k (by omega))
+
+/-- evenPred decreases the s-value by 1 (mod m). -/
+private theorem evenPred_s (m : ℕ) (hm : m ≥ 8) (heven : Even m) (cIdx : Fin 3)
+    (w : ℕ × ℕ × ℕ) (hw : inRange m w) :
+    vsum (evenPred m cIdx w) % m = (vsum w + m - 1) % m := by
+  have hri := evenPred_right_inv m hm heven cIdx w hw
+  have hs := evenSucc_s m cIdx (evenPred m cIdx w)
+  rw [hri] at hs
+  -- hs : (vsum (evenPred m cIdx w) + 1) % m = vsum w % m  (mod m)
+  -- We want: vsum (evenPred m cIdx w) % m = (vsum w + m - 1) % m
+  omega
+
 /-! ### The orbit from (0,0,0) visits all m³ vertices -/
 
+/-- **Macro-transitivity**: the macro-step orbit of (0,0,0) covers the
+    entire s = 0 fiber. This is the core single-cyclicity claim.
+
+    **Proof strategy** (for cIdx = 0, the others are analogous):
+
+    The macro-step M = evenSucc^m decomposes into:
+    • m-2 uniform steps (s ∈ {0,...,m-3}): always increment coordinate 0
+    • 1 boundary step (s = m-2): direction from dLayerM2(m, (i+m-2)%m, j)
+    • 1 boundary step (s = m-1): direction from perm210/perm120 at current i
+
+    Far from center (i₁ ∉ {c-2,...,c+1}):
+      M(i,j) = (i-1, j+1) when i₁+1 ∉ {c-1,c}  (default shift)
+      M(i,j) = (i-1, j)   when i₁+1 ∈ {c-1,c}   (repair: k bumped instead of j)
+
+    The default shift (i,j) → (i-1,j+1) creates m orbits of length m,
+    parametrized by (i+j) mod m. The repair at i ∈ {c,c+1} shifts the
+    (i+j) invariant by -1, connecting adjacent orbits. The center-band
+    deviations (dLayerM2 ≠ perm012) create additional cross-links.
+
+    Together, these stitchings merge all m short orbits into a single
+    m²-cycle on the s = 0 fiber. -/
+private theorem macro_orbit_surj (m : ℕ) (hm : m ≥ 8) (heven : Even m)
+    (cIdx : Fin 3) (w : ℕ × ℕ × ℕ) (hw : inRange m w) (hs : vsum w % m = 0) :
+    ∃ n, n < m ^ 2 ∧ (evenMacro m cIdx)^[n] (0, 0, 0) = w := by
+  sorry
+
 /-- The orbit of (0,0,0) under evenSucc visits every in-range vertex.
-    This is the **single-cyclicity** property: evenSucc acts as one m³-cycle
-    on {v | inRange m v}. The proof uses the geometric zone structure of dEven:
-    - The macro-successor (m steps) bijects the fiber F₀ = {v | vsum v % m = 0}
-    - The center-band parity repair ensures macro acts transitively on F₀
-    - Each sweep (m consecutive steps) visits m distinct s-values
-    Verified computationally for m = 8, 10, 12, 14, 16. -/
+    Reduced to macro_orbit_surj: each vertex v with vsum v % m = s is
+    reached by first macro-stepping to the s = 0 preimage, then sweeping
+    s steps forward. -/
 private theorem even_orbit_surj (m : ℕ) (hm : m ≥ 8) (heven : Even m) (cIdx : Fin 3)
     (v : ℕ × ℕ × ℕ) (hv : inRange m v) :
     ∃ t, t < m ^ 3 ∧ (evenSucc m cIdx)^[t] (0, 0, 0) = v := by
-  sorry
+  set s := vsum v % m with hs_def
+  set w := (evenPred m cIdx)^[s] v with hw_def
+  -- w is in range
+  have hw_ir : inRange m w := by
+    rw [hw_def]; induction s with
+    | zero => simpa
+    | succ n ih =>
+      rw [Function.iterate_succ', Function.comp_apply]
+      exact evenPred_inRange m (by omega) cIdx _ ih
+  -- w has s-value 0
+  have hw_s : vsum w % m = 0 := by
+    rw [hw_def]; induction s with
+    | zero => simpa
+    | succ n ih =>
+      rw [Function.iterate_succ', Function.comp_apply]
+      have hir : inRange m ((evenPred m cIdx)^[n] v) := by
+        induction n with
+        | zero => simpa
+        | succ k ihk =>
+          rw [Function.iterate_succ', Function.comp_apply]
+          exact evenPred_inRange m (by omega) cIdx _ ihk
+      rw [evenPred_s m hm heven cIdx _ hir, ih]
+      have : n < m := by
+        have := Nat.mod_lt (vsum v) (by omega : m > 0)
+        omega
+      omega
+  -- Macro-orbit hits w
+  obtain ⟨n, hn, hn_eq⟩ := macro_orbit_surj m hm heven cIdx w hw_ir hw_s
+  -- Sweep s steps forward from w to reach v
+  refine ⟨n * m + s, ?_, ?_⟩
+  · -- n * m + s < m³
+    have hs_lt : s < m := Nat.mod_lt _ (by omega)
+    nlinarith [sq_nonneg m]
+  · -- f^[n*m + s](0) = v
+    rw [Function.iterate_add_apply]
+    -- f^[n*m](0) = evenMacro^[n](0) = w
+    rw [show n * m = m * n from by ring, Function.iterate_mul]
+    change (evenSucc m cIdx)^[s] ((evenMacro m cIdx)^[n] (0, 0, 0)) = v
+    rw [hn_eq, hw_def]
+    -- f^[s]((evenPred)^[s](v)) = v
+    exact sweep_pred_cancel m hm heven cIdx v hv s (fun k _ => by
+      induction k with
+      | zero => simpa
+      | succ n ihn =>
+        rw [Function.iterate_succ', Function.comp_apply]
+        exact evenPred_inRange m (by omega) cIdx _ (ihn (by omega)))
 
 /-- If the orbit of (0,0,0) is d-periodic with 0 < d < m³, then the orbit visits
     at most d distinct vertices, but even_orbit_surj requires m³ visits — contradiction. -/
